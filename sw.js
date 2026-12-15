@@ -1,4 +1,4 @@
-const CACHE_NAME = 'stopwatch-v2'; // Bump to v2, v3, etc. whenever you update files
+const CACHE_NAME = 'stopwatch-v3'; // Bump to v2, v3, etc. whenever you update files
 const ASSETS = [
   './',
   './index.html',
