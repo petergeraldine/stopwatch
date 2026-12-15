@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0A1128" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Stopwatch" />
+  <title>Stopwatch</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="Logo.png" />
+  <style>
+    :root {
+      /* Change this value to make the logo bigger or smaller */
+      --logo-size: 195px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      background-color: #0A1128;
+      color: #FFFFFF;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow-x: hidden;
+    }
+
+    #app {
+      min-height: 100dvh;
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      background-color: #0A1128;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 20px;
+    }
+
+    .logo {
+      width: var(--logo-size);
+      height: var(--logo-size);
+      object-fit: contain;
+      background-color: #0A1128;
+      margin-bottom: 12px; /* Increase for a bigger gap below the logo */
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .title {
+      font-size: 17px;
+      font-weight: 600;
+      color: #FFFFFF;
+      margin: 0 0 2px 0;
+      text-align: center;
+    }
+
+    .timer-text {
+      font-size: 40px;
+      font-weight: 700;
+      color: #FFFFFF;
+      margin: 2px 0;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.08;
+    }
+
+    .button-container {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      margin: 6px 0 10px 0;
+    }
+
+    .restart-button {
+      background-color: #D9383A;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 22px;
+      margin-right: 12px;
+      cursor: pointer;
+      color: #FFFFFF;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .go-button {
+      background-color: #1B8A3E;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 30px;
+      cursor: pointer;
+      color: #FFFFFF;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .go-button.stop-button {
+      background-color: #D9383A;
+    }
+
+    .go-button.disabled-go-button {
+      background-color: #3B4252;
+      opacity: 0.65;
+      cursor: default;
+      color: #A0AEC0;
+    }
+
+    .results-header {
+      color: #FFA500;
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0 0 2px 0;
+      text-align: center;
+    }
+
+    .results-list {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+    }
+
+    .swipe-container {
+      width: 100%;
+      overflow: hidden;
+      margin: 1px 0;
+      touch-action: pan-y;
+    }
+
+    .result-row {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      padding: 1px 0;
+      width: 100%;
+      transition: transform 150ms ease-out;
+      will-change: transform;
+    }
+
+    .result-row.dragging {
+      transition: none;
+    }
+
+    .result-index-text {
+      font-size: 23px;
+      font-weight: 700;
+      color: #FFA500;
+      width: 34px;
+      text-align: right;
+      margin-right: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .result-value-text {
+      font-size: 25px;
+      font-weight: 700;
+      color: #FFFFFF;
+      letter-spacing: 1px;
+      min-width: 126px;
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <img src="Logo.png" alt="Logo" class="logo" />
+    <h1 class="title">How precise are your instincts?</h1>
+    <div id="timerDisplay" class="timer-text">0.00000</div>
+
+    <div class="button-container">
+      <button id="restartBtn" type="button" class="restart-button">Restart</button>
+      <button id="goStopBtn" type="button" class="go-button">Go</button>
+    </div>
+
+    <h2 class="results-header">Results:</h2>
+    <div id="resultsList" class="results-list"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
