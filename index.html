@@ -176,25 +176,36 @@
       font-variant-numeric: tabular-nums;
     }
 
-    @media screen and (orientation: landscape) {
-      html {
-        transform: rotate(-90deg);
-        transform-origin: left top;
-        width: 100vh;
-        height: 100vw;
-        overflow: hidden;
-        position: fixed;
-        top: 100%;
-        left: 0;
-      }
+    html.landscape-left {
+      transform: rotate(-90deg);
+      transform-origin: left top;
+      width: 100vh;
+      height: 100vw;
+      overflow: hidden;
+      position: fixed;
+      top: 100%;
+      left: 0;
+    }
 
-      body,
-      #app {
-        width: 100vh;
-        height: 100vw;
-        min-height: 100vw;
-        overflow: hidden;
-      }
+    html.landscape-right {
+      transform: rotate(90deg);
+      transform-origin: left top;
+      width: 100vh;
+      height: 100vw;
+      overflow: hidden;
+      position: fixed;
+      top: 0;
+      left: 100%;
+    }
+
+    html.landscape-left body,
+    html.landscape-left #app,
+    html.landscape-right body,
+    html.landscape-right #app {
+      width: 100vh;
+      height: 100vw;
+      min-height: 100vw;
+      overflow: hidden;
     }
   </style>
 </head>
@@ -218,6 +229,25 @@
     if (screen.orientation && screen.orientation.lock) {
       screen.orientation.lock('portrait').catch(() => {});
     }
+
+    function keepPortraitUpright() {
+      const root = document.documentElement;
+      root.classList.remove('landscape-left', 'landscape-right');
+
+      const angle = (screen.orientation && typeof screen.orientation.angle === 'number')
+        ? screen.orientation.angle
+        : (typeof window.orientation === 'number' ? window.orientation : 0);
+
+      if (angle === 90) {
+        root.classList.add('landscape-left');
+      } else if (angle === -90 || angle === 270) {
+        root.classList.add('landscape-right');
+      }
+    }
+
+    window.addEventListener('orientationchange', keepPortraitUpright);
+    window.addEventListener('resize', keepPortraitUpright);
+    keepPortraitUpright();
   </script>
 </body>
 </html>
