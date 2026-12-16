@@ -2,10 +2,10 @@
   "name": "Stopwatch",
   "short_name": "Stopwatch",
   "start_url": "./",
-  "scope": "./",
   "display": "standalone",
-  "background_color": "#000000",
-  "theme_color": "#000000",
+  "orientation": "portrait",
+  "background_color": "#0A1128",
+  "theme_color": "#0A1128",
   "icons": [
     {
       "src": "Logo.png",
