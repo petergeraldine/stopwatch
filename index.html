@@ -44,8 +44,11 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: 14px 20px;
+      justify-content: flex-start;
+      padding-top: calc(env(safe-area-inset-top, 20px) + 18px);
+      padding-bottom: calc(env(safe-area-inset-bottom, 16px) + 14px);
+      padding-left: 20px;
+      padding-right: 20px;
     }
 
     .logo {
@@ -59,15 +62,15 @@
     }
 
     .title {
-      font-size: 17px;
+      font-size: 18px;
       font-weight: 600;
       color: #FFFFFF;
-      margin: 0 0 2px 0;
+      margin: 0 0 4px 0;
       text-align: center;
     }
 
     .timer-text {
-      font-size: 40px;
+      font-size: 44px;
       font-weight: 700;
       color: #FFFFFF;
       margin: 2px 0;
@@ -80,29 +83,29 @@
       flex-direction: row;
       align-items: center;
       justify-content: center;
-      margin: 6px 0 10px 0;
+      margin: 10px 0 16px 0;
     }
 
     .restart-button {
       background-color: #D9383A;
       border: none;
-      border-radius: 8px;
-      padding: 9px 22px;
-      margin-right: 12px;
+      border-radius: 10px;
+      padding: 12px 26px;
+      margin-right: 14px;
       cursor: pointer;
       color: #FFFFFF;
-      font-size: 16px;
+      font-size: 17px;
       font-weight: 700;
     }
 
     .go-button {
       background-color: #1B8A3E;
       border: none;
-      border-radius: 8px;
-      padding: 9px 30px;
+      border-radius: 10px;
+      padding: 12px 34px;
       cursor: pointer;
       color: #FFFFFF;
-      font-size: 16px;
+      font-size: 17px;
       font-weight: 700;
     }
 
@@ -119,9 +122,9 @@
 
     .results-header {
       color: #FFA500;
-      font-size: 17px;
+      font-size: 19px;
       font-weight: 700;
-      margin: 0 0 2px 0;
+      margin: 0 0 6px 0;
       text-align: center;
     }
 
@@ -135,7 +138,7 @@
     .swipe-container {
       width: 100%;
       overflow: hidden;
-      margin: 1px 0;
+      margin: 4px 0;
       touch-action: pan-y;
     }
 
@@ -144,7 +147,7 @@
       flex-direction: row;
       align-items: center;
       justify-content: center;
-      padding: 1px 0;
+      padding: 2px 0;
       width: 100%;
       transition: transform 150ms ease-out;
       will-change: transform;
@@ -155,21 +158,21 @@
     }
 
     .result-index-text {
-      font-size: 23px;
+      font-size: 29px;
       font-weight: 700;
       color: #FFA500;
-      width: 34px;
+      width: 42px;
       text-align: right;
-      margin-right: 8px;
+      margin-right: 10px;
       font-variant-numeric: tabular-nums;
     }
 
     .result-value-text {
-      font-size: 25px;
+      font-size: 31px;
       font-weight: 700;
       color: #FFFFFF;
       letter-spacing: 1px;
-      min-width: 126px;
+      min-width: 158px;
       font-variant-numeric: tabular-nums;
     }
   </style>
