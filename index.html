@@ -176,36 +176,31 @@
       font-variant-numeric: tabular-nums;
     }
 
-    html.landscape-left {
-      transform: rotate(-90deg);
-      transform-origin: left top;
-      width: 100vh;
-      height: 100vw;
-      overflow: hidden;
-      position: fixed;
-      top: 100%;
-      left: 0;
-    }
+    @media screen and (orientation: landscape) {
+      html {
+        transform: rotate(-90deg);
+        transform-origin: left top;
+        width: 100vh;
+        height: 100vw;
+        overflow: hidden;
+        position: fixed;
+        top: 100%;
+        left: 0;
+      }
 
-    html.landscape-right {
-      transform: rotate(90deg);
-      transform-origin: left top;
-      width: 100vh;
-      height: 100vw;
-      overflow: hidden;
-      position: fixed;
-      top: 0;
-      left: 100%;
-    }
+      html.flip-right {
+        transform: rotate(90deg);
+        top: 0;
+        left: 100%;
+      }
 
-    html.landscape-left body,
-    html.landscape-left #app,
-    html.landscape-right body,
-    html.landscape-right #app {
-      width: 100vh;
-      height: 100vw;
-      min-height: 100vw;
-      overflow: hidden;
+      body,
+      #app {
+        width: 100vh;
+        height: 100vw;
+        min-height: 100vw;
+        overflow: hidden;
+      }
     }
   </style>
 </head>
@@ -226,28 +221,15 @@
 
   <script src="app.js"></script>
   <script>
-    if (screen.orientation && screen.orientation.lock) {
-      screen.orientation.lock('portrait').catch(() => {});
-    }
-
-    function keepPortraitUpright() {
-      const root = document.documentElement;
-      root.classList.remove('landscape-left', 'landscape-right');
-
-      const angle = (screen.orientation && typeof screen.orientation.angle === 'number')
-        ? screen.orientation.angle
-        : (typeof window.orientation === 'number' ? window.orientation : 0);
-
-      if (angle === 90) {
-        root.classList.add('landscape-left');
-      } else if (angle === -90 || angle === 270) {
-        root.classList.add('landscape-right');
+    function updateLandscapeDirection() {
+      if (window.orientation === -90) {
+        document.documentElement.classList.add('flip-right');
+      } else {
+        document.documentElement.classList.remove('flip-right');
       }
     }
-
-    window.addEventListener('orientationchange', keepPortraitUpright);
-    window.addEventListener('resize', keepPortraitUpright);
-    keepPortraitUpright();
+    window.addEventListener('orientationchange', updateLandscapeDirection);
+    updateLandscapeDirection();
   </script>
 </body>
 </html>
