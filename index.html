@@ -175,6 +175,27 @@
       min-width: 158px;
       font-variant-numeric: tabular-nums;
     }
+
+    @media screen and (orientation: landscape) {
+      html {
+        transform: rotate(-90deg);
+        transform-origin: left top;
+        width: 100vh;
+        height: 100vw;
+        overflow: hidden;
+        position: fixed;
+        top: 100%;
+        left: 0;
+      }
+
+      body,
+      #app {
+        width: 100vh;
+        height: 100vw;
+        min-height: 100vw;
+        overflow: hidden;
+      }
+    }
   </style>
 </head>
 <body>
@@ -193,5 +214,10 @@
   </div>
 
   <script src="app.js"></script>
+  <script>
+    if (screen.orientation && screen.orientation.lock) {
+      screen.orientation.lock('portrait').catch(() => {});
+    }
+  </script>
 </body>
 </html>
