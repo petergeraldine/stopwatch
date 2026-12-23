@@ -64,14 +64,6 @@
       -webkit-user-drag: none;
     }
 
-    .hidden-date-input {
-      position: fixed;
-      opacity: 0;
-      pointer-events: none;
-      width: 0;
-      height: 0;
-    }
-
     .title {
       font-size: 18px;
       font-weight: 600;
@@ -187,6 +179,115 @@
       font-variant-numeric: tabular-nums;
     }
 
+    /* Date override modal */
+    .date-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 20px;
+    }
+
+    .date-modal-backdrop.open {
+      display: flex;
+    }
+
+    .date-modal-box {
+      width: 100%;
+      max-width: 340px;
+      background: #131E3A;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 14px;
+      padding: 18px;
+      color: #FFFFFF;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+    }
+
+    .date-modal-title {
+      margin: 0 0 14px 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: #FFA500;
+      text-align: center;
+    }
+
+    .date-option-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .date-option-row input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      accent-color: #1B8A3E;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .alt-date-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 4px;
+      margin-bottom: 14px;
+    }
+
+    .alt-date-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: #0A1128;
+      color: #FFFFFF;
+      font-size: 17px;
+      font-variant-numeric: tabular-nums;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .date-modal-error {
+      color: #FF6B6B;
+      font-size: 13px;
+      min-height: 18px;
+      margin-bottom: 10px;
+    }
+
+    .date-modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .date-btn-cancel,
+    .date-btn-save {
+      border: none;
+      border-radius: 9px;
+      padding: 10px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .date-btn-cancel {
+      background: #3B4252;
+      color: #FFFFFF;
+    }
+
+    .date-btn-save {
+      background: #1B8A3E;
+      color: #FFFFFF;
+    }
+
     @media screen and (orientation: landscape) {
       html {
         transform: rotate(-90deg);
@@ -218,7 +319,6 @@
 <body>
   <div id="app">
     <img src="Logo.png" alt="Logo" class="logo" draggable="false" />
-    <input id="customDateInput" type="date" class="hidden-date-input" aria-hidden="true" tabindex="-1" />
     <h1 class="title">How precise are your instincts?</h1>
     <div id="timerDisplay" class="timer-text">0.00000</div>
 
@@ -229,6 +329,41 @@
 
     <h2 class="results-header">Results:</h2>
     <div id="resultsList" class="results-list"></div>
+  </div>
+
+  <div id="dateModalBackdrop" class="date-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="dateModalTitle">
+    <div class="date-modal-box">
+      <h3 id="dateModalTitle" class="date-modal-title">Date Setting</h3>
+
+      <label class="date-option-row" for="useTodayCheckbox">
+        <span>Use today's date</span>
+        <input id="useTodayCheckbox" type="checkbox" />
+      </label>
+
+      <label class="date-option-row" for="useAltCheckbox">
+        <span>Use alternative date</span>
+        <input id="useAltCheckbox" type="checkbox" />
+      </label>
+
+      <div class="alt-date-wrap">
+        <input
+          id="altDateInput"
+          type="text"
+          class="alt-date-input"
+          inputmode="numeric"
+          placeholder="dd/mm/yy"
+          maxlength="8"
+          aria-label="Alternative date dd/mm/yy"
+        />
+      </div>
+
+      <div id="dateModalError" class="date-modal-error"></div>
+
+      <div class="date-modal-actions">
+        <button id="cancelDateBtn" type="button" class="date-btn-cancel">Cancel</button>
+        <button id="saveDateBtn" type="button" class="date-btn-save">Save</button>
+      </div>
+    </div>
   </div>
 
   <script src="app.js"></script>
@@ -247,76 +382,227 @@
     (() => {
       const STORAGE_KEY = 'stopwatch_date_override_v1';
       const HOLD_MS = 1500;
+      const MOVE_TOLERANCE_PX = 12;
+
       const logo = document.querySelector('.logo');
-      const dateInput = document.getElementById('customDateInput');
-      if (!logo || !dateInput) return;
+      const backdrop = document.getElementById('dateModalBackdrop');
+      const useTodayCb = document.getElementById('useTodayCheckbox');
+      const useAltCb = document.getElementById('useAltCheckbox');
+      const altInput = document.getElementById('altDateInput');
+      const errorEl = document.getElementById('dateModalError');
+      const cancelBtn = document.getElementById('cancelDateBtn');
+      const saveBtn = document.getElementById('saveDateBtn');
 
-      const todayISO = () => new Date().toISOString().slice(0, 10);
+      if (!logo || !backdrop || !useTodayCb || !useAltCb || !altInput || !saveBtn || !cancelBtn) return;
 
-      const loadState = () => {
-        try {
-          return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { mode: 'today', date: todayISO() };
-        } catch {
-          return { mode: 'today', date: todayISO() };
+      const formatDDMMYY = (dateObj) => {
+        const dd = String(dateObj.getDate()).padStart(2, '0');
+        const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const yy = String(dateObj.getFullYear()).slice(-2);
+        return `${dd}/${mm}/${yy}`;
+      };
+
+      const parseDDMMYY = (str) => {
+        const match = /^(\d{2})\/(\d{2})\/(\d{2})$/.exec((str || '').trim());
+        if (!match) return null;
+        const dd = Number(match[1]);
+        const mm = Number(match[2]);
+        const yy = Number(match[3]);
+        const year = 2000 + yy;
+        const candidate = new Date(year, mm - 1, dd);
+        if (
+          candidate.getFullYear() !== year ||
+          candidate.getMonth() !== mm - 1 ||
+          candidate.getDate() !== dd
+        ) {
+          return null;
         }
+        return candidate;
+      };
+
+      const toISO = (dateObj) => {
+        const yyyy = String(dateObj.getFullYear());
+        const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const dd = String(dateObj.getDate()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+      };
+
+      const loadSaved = () => {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY));
+          if (parsed && parsed.mode === 'alternative' && parseDDMMYY(parsed.altDate)) {
+            return { mode: 'alternative', altDate: parsed.altDate };
+          }
+        } catch {}
+        return { mode: 'today', altDate: formatDDMMYY(new Date()) };
       };
 
       const getActiveDateState = () => {
-        const state = loadState();
-        const activeDate = state.mode === 'custom' && state.date ? state.date : todayISO();
-        return { mode: state.mode, date: activeDate };
-      };
-
-      const saveState = (state) => {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        window.dispatchEvent(new CustomEvent('stopwatch:datechange', { detail: getActiveDateState() }));
+        const now = new Date();
+        const saved = loadSaved();
+        if (saved.mode === 'alternative') {
+          const parsed = parseDDMMYY(saved.altDate);
+          if (parsed) {
+            return {
+              mode: 'alternative',
+              displayDate: saved.altDate,
+              isoDate: toISO(parsed),
+              date: toISO(parsed)
+            };
+          }
+        }
+        return {
+          mode: 'today',
+          displayDate: formatDDMMYY(now),
+          isoDate: toISO(now),
+          date: toISO(now)
+        };
       };
 
       window.getStopwatchDate = getActiveDateState;
 
-      let timerId = null;
-      let triggered = false;
-
-      const clearHold = () => {
-        clearTimeout(timerId);
-        timerId = null;
+      const emitDateChange = () => {
+        window.dispatchEvent(new CustomEvent('stopwatch:datechange', { detail: getActiveDateState() }));
       };
 
-      const toggleDateMode = () => {
-        const current = loadState();
-        if (current.mode === 'custom') {
-          saveState({ mode: 'today', date: current.date || todayISO() });
+      const syncAltInputState = () => {
+        altInput.disabled = !useAltCb.checked;
+        altInput.style.opacity = useAltCb.checked ? '1' : '0.55';
+      };
+
+      const openModal = () => {
+        const saved = loadSaved();
+        useTodayCb.checked = saved.mode === 'today';
+        useAltCb.checked = saved.mode === 'alternative';
+        altInput.value = saved.altDate || formatDDMMYY(new Date());
+        errorEl.textContent = '';
+        syncAltInputState();
+        backdrop.classList.add('open');
+      };
+
+      const closeModal = () => {
+        backdrop.classList.remove('open');
+      };
+
+      useTodayCb.addEventListener('change', () => {
+        if (useTodayCb.checked) {
+          useAltCb.checked = false;
         } else {
-          dateInput.value = current.date || todayISO();
-          if (typeof dateInput.showPicker === 'function') {
-            try {
-              dateInput.showPicker();
-            } catch {
-              saveState({ mode: 'custom', date: dateInput.value });
-            }
-          } else {
-            saveState({ mode: 'custom', date: dateInput.value });
+          useAltCb.checked = true;
+        }
+        errorEl.textContent = '';
+        syncAltInputState();
+      });
+
+      useAltCb.addEventListener('change', () => {
+        if (useAltCb.checked) {
+          useTodayCb.checked = false;
+        } else {
+          useTodayCb.checked = true;
+        }
+        errorEl.textContent = '';
+        syncAltInputState();
+        if (useAltCb.checked) {
+          altInput.focus();
+        }
+      });
+
+      cancelBtn.addEventListener('click', closeModal);
+
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) closeModal();
+      });
+
+      saveBtn.addEventListener('click', () => {
+        const saved = loadSaved();
+        if (useAltCb.checked) {
+          const val = altInput.value.trim();
+          if (!parseDDMMYY(val)) {
+            errorEl.textContent = 'Enter a valid date as dd/mm/yy.';
+            return;
           }
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ mode: 'alternative', altDate: val }));
+        } else {
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({ mode: 'today', altDate: saved.altDate || formatDDMMYY(new Date()) })
+          );
+        }
+        emitDateChange();
+        closeModal();
+      });
+
+      // Reliable long-press for both iOS Safari/PWA touch and desktop mouse
+      let holdTimer = null;
+      let startX = 0;
+      let startY = 0;
+      let triggered = false;
+      let touchActive = false;
+
+      const clearHold = () => {
+        clearTimeout(holdTimer);
+        holdTimer = null;
+      };
+
+      const startHold = (x, y) => {
+        clearHold();
+        triggered = false;
+        startX = x;
+        startY = y;
+        holdTimer = setTimeout(() => {
+          triggered = true;
+          openModal();
+        }, HOLD_MS);
+      };
+
+      const moveHold = (x, y) => {
+        if (!holdTimer) return;
+        if (Math.hypot(x - startX, y - startY) > MOVE_TOLERANCE_PX) {
+          clearHold();
         }
       };
 
-      dateInput.addEventListener('change', () => {
-        if (!dateInput.value) return;
-        saveState({ mode: 'custom', date: dateInput.value });
-      });
+      logo.addEventListener('touchstart', (e) => {
+        if (!e.touches || e.touches.length !== 1) return;
+        touchActive = true;
+        const t = e.touches[0];
+        startHold(t.clientX, t.clientY);
+      }, { passive: true });
 
-      logo.addEventListener('pointerdown', (e) => {
-        if (e.button !== undefined && e.button !== 0) return;
-        triggered = false;
+      logo.addEventListener('touchmove', (e) => {
+        if (!touchActive || !e.touches || e.touches.length !== 1) return;
+        const t = e.touches[0];
+        moveHold(t.clientX, t.clientY);
+      }, { passive: true });
+
+      logo.addEventListener('touchend', (e) => {
         clearHold();
-        timerId = setTimeout(() => {
-          triggered = true;
-          toggleDateMode();
-        }, HOLD_MS);
+        if (triggered) {
+          e.preventDefault();
+          triggered = false;
+        }
+        setTimeout(() => { touchActive = false; }, 350);
+      }, { passive: false });
+
+      logo.addEventListener('touchcancel', () => {
+        clearHold();
+        touchActive = false;
+      }, { passive: true });
+
+      logo.addEventListener('mousedown', (e) => {
+        if (touchActive || e.button !== 0) return;
+        startHold(e.clientX, e.clientY);
       });
 
-      ['pointerup', 'pointercancel', 'pointerleave'].forEach((evt) => {
-        logo.addEventListener(evt, clearHold);
+      window.addEventListener('mousemove', (e) => {
+        if (touchActive) return;
+        moveHold(e.clientX, e.clientY);
+      });
+
+      window.addEventListener('mouseup', clearHold);
+
+      logo.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
       });
 
       logo.addEventListener('click', (e) => {
@@ -327,7 +613,7 @@
         }
       }, true);
 
-      window.dispatchEvent(new CustomEvent('stopwatch:datechange', { detail: getActiveDateState() }));
+      emitDateChange();
     })();
   </script>
 </body>
