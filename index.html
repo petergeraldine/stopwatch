@@ -353,6 +353,7 @@
           inputmode="numeric"
           placeholder="dd/mm/yy"
           maxlength="8"
+          autocomplete="off"
           aria-label="Alternative date dd/mm/yy"
         />
       </div>
@@ -484,6 +485,20 @@
         backdrop.classList.remove('open');
       };
 
+      altInput.addEventListener('input', () => {
+        const digits = altInput.value.replace(/\D/g, '').slice(0, 6);
+        let formatted = digits;
+        if (digits.length > 4) {
+          formatted = `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+        } else if (digits.length > 2) {
+          formatted = `${digits.slice(0, 2)}/${digits.slice(2)}`;
+        }
+        if (altInput.value !== formatted) {
+          altInput.value = formatted;
+        }
+        errorEl.textContent = '';
+      });
+
       useTodayCb.addEventListener('change', () => {
         if (useTodayCb.checked) {
           useAltCb.checked = false;
@@ -532,7 +547,6 @@
         closeModal();
       });
 
-      // Reliable long-press for both iOS Safari/PWA touch and desktop mouse
       let holdTimer = null;
       let startX = 0;
       let startY = 0;
