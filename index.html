@@ -59,7 +59,9 @@
       margin-bottom: 12px; /* Increase for a bigger gap below the logo */
       display: block;
       flex-shrink: 0;
-      touch-action: manipulation;
+      touch-action: none;
+      -webkit-touch-callout: none;
+      -webkit-user-drag: none;
     }
 
     .hidden-date-input {
@@ -215,7 +217,7 @@
 </head>
 <body>
   <div id="app">
-    <img src="Logo.png" alt="Logo" class="logo" />
+    <img src="Logo.png" alt="Logo" class="logo" draggable="false" />
     <input id="customDateInput" type="date" class="hidden-date-input" aria-hidden="true" tabindex="-1" />
     <h1 class="title">How precise are your instincts?</h1>
     <div id="timerDisplay" class="timer-text">0.00000</div>
