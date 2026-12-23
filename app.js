@@ -5,10 +5,27 @@
    - Target < 30000: unpadded values in [1..9999] (no leading 0)
 --------------------------------------------------------- */
 const getTodayDDMMYYTarget = () => {
-  const now = new Date();
-  const dd = String(now.getDate()).padStart(2, '0');
-  const mm = String(now.getMonth() + 1).padStart(2, '0');
-  const yy = String(now.getFullYear()).slice(-2);
+  const active =
+    typeof window !== 'undefined' && typeof window.getStopwatchDate === 'function'
+      ? window.getStopwatchDate()
+      : null;
+
+  let dd;
+  let mm;
+  let yy;
+
+  if (active && active.isoDate && /^\d{4}-\d{2}-\d{2}$/.test(active.isoDate)) {
+    const [yyyy, month, day] = active.isoDate.split('-');
+    dd = day;
+    mm = month;
+    yy = yyyy.slice(-2);
+  } else {
+    const now = new Date();
+    dd = String(now.getDate()).padStart(2, '0');
+    mm = String(now.getMonth() + 1).padStart(2, '0');
+    yy = String(now.getFullYear()).slice(-2);
+  }
+
   return parseInt(`${dd}${mm}${yy}`, 10);
 };
 
@@ -290,6 +307,12 @@ goStopBtnEl.addEventListener('click', () => {
     stopTimer();
   } else {
     startTimer();
+  }
+});
+
+window.addEventListener('stopwatch:datechange', () => {
+  if (!running && results.every((slot) => slot === null)) {
+    trickDecimals = createTrickPlanForRound();
   }
 });
 
