@@ -59,6 +59,15 @@
       margin-bottom: 12px; /* Increase for a bigger gap below the logo */
       display: block;
       flex-shrink: 0;
+      touch-action: manipulation;
+    }
+
+    .hidden-date-input {
+      position: fixed;
+      opacity: 0;
+      pointer-events: none;
+      width: 0;
+      height: 0;
     }
 
     .title {
@@ -207,6 +216,7 @@
 <body>
   <div id="app">
     <img src="Logo.png" alt="Logo" class="logo" />
+    <input id="customDateInput" type="date" class="hidden-date-input" aria-hidden="true" tabindex="-1" />
     <h1 class="title">How precise are your instincts?</h1>
     <div id="timerDisplay" class="timer-text">0.00000</div>
 
@@ -230,6 +240,93 @@
     }
     window.addEventListener('orientationchange', updateLandscapeDirection);
     updateLandscapeDirection();
+  </script>
+  <script>
+    (() => {
+      const STORAGE_KEY = 'stopwatch_date_override_v1';
+      const HOLD_MS = 1500;
+      const logo = document.querySelector('.logo');
+      const dateInput = document.getElementById('customDateInput');
+      if (!logo || !dateInput) return;
+
+      const todayISO = () => new Date().toISOString().slice(0, 10);
+
+      const loadState = () => {
+        try {
+          return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { mode: 'today', date: todayISO() };
+        } catch {
+          return { mode: 'today', date: todayISO() };
+        }
+      };
+
+      const getActiveDateState = () => {
+        const state = loadState();
+        const activeDate = state.mode === 'custom' && state.date ? state.date : todayISO();
+        return { mode: state.mode, date: activeDate };
+      };
+
+      const saveState = (state) => {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        window.dispatchEvent(new CustomEvent('stopwatch:datechange', { detail: getActiveDateState() }));
+      };
+
+      window.getStopwatchDate = getActiveDateState;
+
+      let timerId = null;
+      let triggered = false;
+
+      const clearHold = () => {
+        clearTimeout(timerId);
+        timerId = null;
+      };
+
+      const toggleDateMode = () => {
+        const current = loadState();
+        if (current.mode === 'custom') {
+          saveState({ mode: 'today', date: current.date || todayISO() });
+        } else {
+          dateInput.value = current.date || todayISO();
+          if (typeof dateInput.showPicker === 'function') {
+            try {
+              dateInput.showPicker();
+            } catch {
+              saveState({ mode: 'custom', date: dateInput.value });
+            }
+          } else {
+            saveState({ mode: 'custom', date: dateInput.value });
+          }
+        }
+      };
+
+      dateInput.addEventListener('change', () => {
+        if (!dateInput.value) return;
+        saveState({ mode: 'custom', date: dateInput.value });
+      });
+
+      logo.addEventListener('pointerdown', (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        triggered = false;
+        clearHold();
+        timerId = setTimeout(() => {
+          triggered = true;
+          toggleDateMode();
+        }, HOLD_MS);
+      });
+
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach((evt) => {
+        logo.addEventListener(evt, clearHold);
+      });
+
+      logo.addEventListener('click', (e) => {
+        if (triggered) {
+          e.preventDefault();
+          e.stopPropagation();
+          triggered = false;
+        }
+      }, true);
+
+      window.dispatchEvent(new CustomEvent('stopwatch:datechange', { detail: getActiveDateState() }));
+    })();
   </script>
 </body>
 </html>
